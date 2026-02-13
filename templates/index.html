@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Madhu Voice AI Chatbot</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2ff;
+            text-align: center;
+        }
+        .box {
+            width: 420px;
+            margin: auto;
+            margin-top: 80px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 10px #bbb;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            background: #4f46e5;
+            color: white;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        #chat {
+            margin-top: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>🎤 Madhu Voice AI Chatbot</h2>
+    <button onclick="startListening()">🎙 Speak</button>
+    <div id="chat"></div>
+</div>
+
+<script>
+let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+recognition.lang = "en-US";
+
+function startListening() {
+    recognition.start();
+}
+
+recognition.onresult = function(event) {
+    let text = event.results[0][0].transcript;
+    document.getElementById("chat").innerHTML += "<p><b>You:</b> " + text + "</p>";
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: text})
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("chat").innerHTML += "<p><b>Bot:</b> " + data.reply + "</p>";
+        speak(data.reply);
+    });
+}
+
+function speak(text) {
+    let msg = new SpeechSynthesisUtterance(text);
+    speechSynthesis.speak(msg);
+}
+</script>
+
+</body>
+</html>
